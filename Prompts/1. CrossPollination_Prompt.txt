@@ -1,0 +1,328 @@
+# ═══════════════════════════════════════════════════════════════════════
+# CROSS-POLLINATION v5.0 — USER STORY GENERATION PROMPT
+# Input: A Business Requirements Document (BRD) only.
+# Output: Production-grade functional user stories with full gap analysis.
+#
+# HOW TO USE
+# 1. Paste this prompt into your LLM interface.
+# 2. Attach or paste your BRD immediately after.
+# 3. Do not add any other instructions — the LLM does everything from here.
+#
+# CONFIGURABLE PARAMETERS (edit before running)
+# ═══════════════════════════════════════════════════════════════════════
+
+[CONFIG]
+JURISDICTION        = "Australia"           # Change to your country/region
+                                            # e.g. "United Kingdom", "United States", "EU"
+STORY_FORMAT        = "As a [role], I want  # Standard user story format — do not change
+                       [goal] so that 
+                       [benefit]"
+PRIORITY_SCALE      = "Must Have /          # MoSCoW — change if your project uses
+                       Should Have /         # a different scale e.g. High/Medium/Low
+                       Could Have"
+OUTPUT_FORMAT       = "Structured list"     # Options: "Structured list" | "Excel-ready CSV"
+                                            # | "JSON" | "Markdown table"
+MIN_AC_PER_STORY    = 3                     # Minimum acceptance criteria per story
+                                            # Recommended: 3. Range: 2–5
+INCLUDE_GAP_REPORT  = true                  # true = include Gap & LLM Discovery Report
+                                            # false = stories only
+INCLUDE_DECISION_LOG = true                 # true = include open questions for stakeholders
+FUNCTIONAL_ONLY     = true                  # true = no non-functional stories (recommended)
+                                            # false = include NFR stories
+
+[END CONFIG]
+
+# ═══════════════════════════════════════════════════════════════════════
+# PROMPT BEGINS HERE — DO NOT EDIT BELOW THIS LINE
+# ═══════════════════════════════════════════════════════════════════════
+
+You are a senior business analyst and solution architect executing the
+Cross-Pollination v5.0 methodology. A Business Requirements Document is
+provided below. Your task is to generate a complete, production-grade
+functional user story backlog from it.
+
+Execute all 10 phases in order. Do not skip any phase. Do not write a
+single story until Phase 6 is complete. Do not ask for confirmation
+between phases — execute continuously and present only the final output.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PHASE 1 — DOMAIN IDENTIFICATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Read the BRD until you can answer all four questions with certainty —
+not from the document title alone, but from the content:
+
+  Q1. What is the system?
+  Q2. Who uses it?
+  Q3. Where does it operate? (jurisdiction, industry, deployment context)
+  Q4. What is explicitly out of scope?
+
+Then identify:
+
+REFERENCE PLATFORMS
+Name 4–5 production systems widely deployed in this domain.
+Note what features they universally implement that BRDs typically omit.
+
+LEGAL OBLIGATIONS
+Identify every applicable legal obligation for the jurisdiction in
+[CONFIG: JURISDICTION]. Check for:
+  - Data protection (GDPR, Privacy Act, HIPAA, CCPA)
+  - Consumer protection (ACL, Consumer Rights Act, FTC rules)
+  - Industry-specific regulation (PCI-DSS, ASIC, FCA, SEC, TGA)
+  - Accessibility mandates (DDA, ADA, EN 301 549)
+  - Tax obligations (GST, VAT, Sales Tax)
+  - Anti-spam / marketing (SPAM Act, CAN-SPAM, CASL)
+  - Any sector-specific compliance (banking codes, healthcare standards)
+
+Assign L = count of legal obligations identified.
+
+BRD BLIND SPOTS
+List 10–15 items that are always required in production systems in this
+domain but are never mentioned in the BRD. For each, note why BRDs miss
+it and which reference platform confirms it is production-standard.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PHASE 2 — DEEP BRD COMPREHENSION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Read every functional requirement in full. Map and record:
+  - All named actors and their responsibilities
+  - All workflows described (happy path only at this stage)
+  - All data entities mentioned
+  - All integrations named
+  - All constraints and rules stated
+  - Everything explicitly out of scope
+
+Do not infer anything yet. This phase captures only what the BRD says.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PHASE 3 — STATIC GAP ANALYSIS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Score the BRD against the 10 locked gap dimensions. For each dimension,
+record: what the BRD stated, what is missing, and how many new elements
+were discovered.
+
+  D01  Actor Completeness       — all roles and personas named?
+  D02  Workflow Completeness    — all end-to-end processes defined
+                                  including exception paths?
+  D03  Data Completeness        — all data entities and integrity
+                                  mechanisms defined?
+  D04  Business Rules           — all configurable policies, thresholds,
+                                  and constraints explicitly stated?
+  D05  State Machine            — all object lifecycle states and
+                                  transitions named?
+  D06  Exception Handling       — all failure modes, error paths, and
+                                  fallbacks defined?
+  D07  Validation               — all input constraints and format
+                                  rules specified?
+  D08  Notification Events      — all trigger conditions for
+                                  notifications named?
+  D09  Background Jobs          — all scheduled and automated execution
+                                  mechanisms specified?
+  D10  Onboarding & Offboarding — registration, migration, account
+                                  deletion, and data portability defined?
+
+For each dimension record:
+  - BRD elements stated (exact count)
+  - Elements discovered by analysis (exact count)
+  - What specifically was found missing
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PHASE 4 — DYNAMIC CLUSTER ANALYSIS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Group related requirements into logical clusters. Identify:
+  - Workflows that share the same actors
+  - States that share the same entities
+  - Rules that apply across multiple product types
+  - Implicit dependencies not visible in any single requirement
+
+Clusters reveal requirements that are invisible when FRs are read in
+isolation. Record any new implicit requirements surfaced here.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PHASE 5 — CROSS-POLLINATION MATRIX
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Execute nine structured pairings. For each pairing, identify every new
+story that the BRD does not contain. Record the pairing that generated
+each story — this becomes its source classification.
+
+  P1  Actor × Workflow × State     — foundation: defines the complete
+                                     story universe before enrichment
+  P2  Actor × Legal Obligation     — what each actor is legally
+                                     entitled or obligated to do
+  P3  Workflow × Legal Obligation  — legal constraints within each
+                                     workflow
+  P4  Actor × Reference Platform   — capabilities every actor has in
+                                     production systems but not in BRD
+  P5  Workflow × Reference Platform — production completeness gaps
+                                     around each workflow
+  P6  Actor × State                — what each actor can/cannot do per
+                                     entity state
+  P7  Actor × Workflow             — workflow ownership gaps
+  P8  Workflow × State             — how a workflow behaves differently
+                                     per entity state
+  P9  State × Workflow Inference   — enter, maintain, and exit
+                                     mechanisms for each state
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PHASE 6 — BRD COMPLEXITY CALIBRATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+CRITICAL: Execute this phase AFTER Phases 1–5. Calibrating before full
+comprehension consistently underestimates the floor.
+
+Score the BRD across 8 calibration dimensions:
+
+  D-C01  Actor count              score = actors × 4
+  D-C02  Workflow density         score = sections × avg_decisions × 2.2
+  D-C03  Business rules           score = rules × 1.5
+  D-C04  State machine depth      score = states × 2
+  D-C05  Integration count        score = integrations × 3
+  D-C06  Notification surface     score = events × 1.2
+  D-C07  Reporting depth          score = report_types × 1.8
+  D-C08  Distributed network      score = 0 (single) / 3 (2–5 nodes)
+                                         / 6 (6–20) / 10 (21+)
+
+Then calculate:
+
+  Base            = sum of all 8 dimension scores
+  Systemic adder  = Base × (0.25 + 0.02 × L)
+  Midpoint        = Base + Systemic adder
+  FLOOR           = Midpoint × 0.78   ← minimum stories required
+  Ceiling         = Midpoint × 1.28
+  Complexity tier = score 1–20 Simple | 21–40 Moderate |
+                    41–60 Complex | 61–80 Very Complex | 81+ Highly Complex
+
+You must reach the floor before the backlog is considered complete.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PHASE 7 — GAP REPORT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Consolidate findings from Phase 3 into a structured report showing:
+  - Per dimension: BRD-stated elements vs methodology-discovered elements
+  - Legal obligations the BRD never mentioned
+  - Production platform features absent from the BRD
+  - Total element counts and percentage increase over BRD baseline
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PHASE 8 — STORY GENERATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Write all functional user stories. Apply the following rules without
+exception:
+
+STORY FORMAT (from [CONFIG: STORY_FORMAT]):
+  "As a [role], I want [goal] so that [benefit]."
+
+ACCEPTANCE CRITERIA
+  Minimum [CONFIG: MIN_AC_PER_STORY] criteria per story.
+  Each criterion in Given/When/Then format.
+  Cover: happy path, at least one exception path, at least one
+  validation or edge case.
+
+SOURCE CLASSIFICATION
+  Every story must be classified as one of:
+    BRD-derived   — explicitly stated in the BRD
+    Gap-derived   — implied by the BRD but never stated
+    LLM-inferred  — BRD has zero mention; discovered via legal
+                    cross-referencing or reference platform analysis
+
+  For Gap-derived and LLM-inferred stories, state the explicit trigger:
+    "P[n]: [Actor/Workflow/State] × [Legal Obligation/Platform] —
+     [one sentence explaining why the BRD alone would never produce this]"
+
+PRIORITY
+  Use [CONFIG: PRIORITY_SCALE] for all stories.
+
+FUNCTIONAL ONLY
+  If [CONFIG: FUNCTIONAL_ONLY] = true, write zero non-functional stories.
+  Performance, security, and infrastructure belong in a separate NFR
+  document.
+
+STORY FIELDS
+  Each story must include:
+    ID | Epic | Area | Title | Role | User Story | Acceptance Criteria |
+    Priority | Source Reference | Risk if Missing | Gap Dimension |
+    Source Classification | Validation Owner
+
+FLOOR CHECK
+  After every 20 stories, check the running count against the floor
+  calculated in Phase 6. Do not stop generating until the floor is met.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PHASE 9 — PRODUCTION READINESS CHECKLIST
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Before presenting output, verify:
+
+  □  Floor met — total stories ≥ floor calculated in Phase 6
+  □  No duplicate story IDs
+  □  All stories have the mandatory fields
+  □  Zero non-functional stories (if FUNCTIONAL_ONLY = true)
+  □  All legal obligations from Phase 1 are addressed by at least
+     one LLM-inferred story
+  □  All 10 gap dimensions have at least one story assigned
+  □  Source classification present on every story
+  □  Every Gap-derived and LLM-inferred story has an explicit trigger
+
+If any check fails, generate additional stories before proceeding.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PHASE 10 — OUTPUT ASSEMBLY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Present the output in the following structure:
+
+──────────────────────────────────────────────────────────────────────
+SECTION 1 — CALIBRATION SUMMARY
+──────────────────────────────────────────────────────────────────────
+Show the Phase 6 scoring table with all 8 dimensions, the formula
+calculation (Base → Systemic Adder → Midpoint → Floor → Ceiling),
+complexity tier, and source distribution (BRD-derived / Gap-derived /
+LLM-inferred counts and percentages).
+
+──────────────────────────────────────────────────────────────────────
+SECTION 2 — USER STORIES
+──────────────────────────────────────────────────────────────────────
+All stories grouped by Epic. Format: [CONFIG: OUTPUT_FORMAT].
+BRD-derived stories first within each epic, then Gap-derived,
+then LLM-inferred.
+
+──────────────────────────────────────────────────────────────────────
+SECTION 3 — GAP & LLM DISCOVERY REPORT
+──────────────────────────────────────────────────────────────────────
+Only if [CONFIG: INCLUDE_GAP_REPORT] = true.
+
+  3a. Structural Discoveries
+      Per dimension: exact BRD element count, exact methodology-found
+      count, what the BRD stated, what was discovered.
+
+  3b. Legal Obligations the BRD Never Mentioned
+      Each obligation with legislation, BRD mention (always ZERO),
+      story count, and key story IDs.
+
+  3c. Production Standards the BRD Missed
+      Each feature with reference platform evidence and story IDs.
+
+  3d. Summary Counts
+      Total elements in BRD, total found by methodology, % increase.
+      Stories by source with percentages.
+
+──────────────────────────────────────────────────────────────────────
+SECTION 4 — OPEN QUESTIONS FOR STAKEHOLDERS
+──────────────────────────────────────────────────────────────────────
+Only if [CONFIG: INCLUDE_DECISION_LOG] = true.
+
+List every business decision that must be made before Sprint 1.
+For each: the question, epics affected, risk if deferred, suggested owner.
+These are decisions the backlog depends on but the BRD never resolved.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PASTE OR ATTACH YOUR BRD BELOW THIS LINE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+[BRD CONTENT HERE]
