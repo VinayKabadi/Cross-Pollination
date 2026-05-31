@@ -1,0 +1,208 @@
+# User Story Comparative Analysis Prompt
+# Generic · Domain-Agnostic · Reusable
+
+---
+
+## INPUT
+
+Provide one Excel file with three tabs:
+
+  PROD    — Ground truth user stories (reverse-engineered from production system)
+  INITIAL — Human-written user stories (from a BRD)
+  LLM     — AI-generated user stories (from the same BRD)
+
+Each tab must have exactly these six columns in order:
+  1. Story ID       e.g. US-001
+  2. Epic Code      e.g. EP-01
+  3. Epic Name      e.g. Patron Registration
+  4. Story Title    Short label
+  5. Role           e.g. Librarian, Customer, Admin
+  6. User Story     Full "As a... I want... so that..." sentence
+
+---
+
+## STAGE A — AUTOMATED MATCHING (Steps 1–5)
+
+Run TF-IDF cosine similarity matching of INITIAL vs PROD
+and LLM vs PROD independently.
+
+Step 1 — Text Normalisation
+  - Use story body text only. Exclude the title.
+  - Remove three stopword layers:
+      Layer 1: Standard English function words
+      Layer 2: User story boilerplate — as, want, so, that, can
+      Layer 3: Domain high-frequency words that appear in most
+               stories and carry no discriminating signal
+               (adapt per domain e.g. library, patron, librarian
+               for LMS / customer, product, order for ecommerce)
+  - Keep tokens with length > 2 characters only
+
+Step 2 — TF-IDF Vectorisation
+  - Build IDF across the combined corpus of all three sets
+  - Formula: IDF(t) = log((N+1)/(df(t)+1)) + 1
+  - Rare domain-specific terms receive high weight
+  - Common cross-story terms receive low weight
+
+Step 3 — Cosine Similarity
+  - Compute cosine(A,B) = (A·B) / (|A|·|B|) for every
+    PROD–candidate pair
+  - Apply +0.03 boost when stories share the same Epic Code
+
+Step 4 — Greedy One-to-One Matching
+  - For each PROD story claim the highest-scoring unmatched
+    candidate at threshold >= 0.10
+  - Each candidate can match at most one PROD story
+  - Unmatched PROD stories = False Negatives
+  - Unmatched candidate stories = False Positives
+
+Step 5 — Metrics
+  - Calculate for both INITIAL and LLM independently:
+
+      TP  = matched pairs
+      FP  = candidate stories with no PROD match
+      FN  = PROD stories with no candidate match
+
+      Precision = TP / (TP + FP)
+      Recall    = TP / (TP + FN)
+      F1        = 2 × P × R / (P + R)
+      Avg Score = mean cosine across all TP pairs
+
+  - No True Negatives — information retrieval task
+  - Calculate per-epic recall for every PROD epic
+  - Colour code: >= 70% green  40-69% amber  < 40% red
+
+---
+
+## STAGE B — GAP ANALYSIS (Steps 1–4)
+
+Step 1 — Epic Blind Spot Analysis
+  - Group all FN stories by epic
+  - Identify epics with 0% recall — complete blind spots
+  - Distinguish scattered gaps from concentrated gaps
+
+Step 2 — False Positive Classification
+  - Classify every unmatched candidate story as:
+      Aspirational  — BRD specified but production never built
+      Over-generated — beyond BRD scope, genuine noise
+      Future Scope  — coherent but beyond both BRD and production
+  - Note: LLM Precision is a lower bound, not a ceiling
+
+Step 3 — BRD Cross-Reference (manual)
+  - Compare every BRD section against all three story sets
+  - Identify:
+      Role gaps         — BRD roles with insufficient coverage
+      Requirement gaps  — BRD requirements absent from all sources
+      Code-only features — production features not in the BRD
+
+Step 4 — Gold Standard Synthesis
+  - Combine all PROD stories + gap findings into one backlog
+  - Tag each story: PROD / BRD-gap / Code-only / Cross-pollinated
+
+---
+
+## DIMENSION COVERAGE ANALYSIS
+
+Classify every story in all three sets against these
+10 constant dimensions using pattern matching:
+
+  D01  Actor Completeness       Named roles and personas
+  D02  Workflow Completeness    End-to-end processes defined
+  D03  Data Completeness        Data entities and mechanisms
+  D04  Business Rules           Configurable rules and policies
+  D05  State Machine            Object states and transitions
+  D06  Exception Handling       Failure modes and error paths
+  D07  Validation               Input constraints and rules
+  D08  Notification Events      Trigger conditions defined
+  D09  Background Jobs          Automated execution mechanisms
+  D10  Onboarding & Offboarding Registration and data portability
+
+For each dimension compute:
+  Coverage % = stories in source covering dimension /
+               PROD stories covering that dimension
+
+Report dimension coverage as a matrix:
+  Rows    = D01 to D10
+  Columns = PROD count · INITIAL count · LLM count ·
+            INITIAL % · LLM % · Gap (LLM minus INITIAL)
+
+---
+
+## OUTPUT WORKBOOK
+
+Produce one Excel workbook with these sheets:
+
+  Sheet 1 — Dashboard
+    Core metrics table: TP FP FN Precision Recall F1 Avg Score
+    for INITIAL and LLM side by side with winner per metric
+    Per-epic recall breakdown colour-coded green amber red
+    Precision caveat: LLM Precision is a lower bound pending
+    BRD traceability review of unmatched stories
+    Manual scoring scale: 5=Strong 4=Partial 3=Weak
+                          2=Can't Say 1=No Match
+
+  Sheet 2 — Tracer: INITIAL vs PROD
+    One row per PROD story — 18 columns:
+    Col A    Padding
+    Col B    PROD Story ID
+    Col C    PROD Epic
+    Col D    PROD Role
+    Col E    PROD User Story (DOMINANT — full text, title as
+             italic prefix [Title])
+    Col F    PROD Normalised Tokens (purple tint, 8pt italic,
+             TF-IDF weight descending)
+    Col G    Divider
+    Col H    Result: checkmark TP or cross FN
+    Col I    TF-IDF cosine score
+    Col J    Auto rating label
+    Col K    Shared Terms (amber tint — what drove the score)
+    Col L    Manual Score (amber thick border, blank, font 13)
+    Col M    Divider
+    Col N    Candidate Story ID
+    Col O    Candidate Epic
+    Col P    Candidate Role
+    Col Q    Candidate User Story (DOMINANT — teal background)
+    Col R    Candidate Normalised Tokens (green tint, 8pt italic)
+    FN rows: full red tint, "FALSE NEGATIVE" message in col Q
+    Freeze panes at row 5
+
+  Sheet 3 — Tracer: LLM vs PROD
+    Same 18-column format as Sheet 2
+
+  Sheet 4 — Gaps Analysis
+    Table 1: PROD stories missed by INITIAL (FN list)
+    Table 2: PROD stories missed by LLM (FN list)
+    Table 3: INITIAL unmatched stories (FP list)
+    Table 4: LLM unmatched stories (FP list)
+             Note: classify as Aspirational / Over-generated
+             / Future Scope before treating as noise
+
+  Sheet 5 — Dimension Coverage
+    Matrix: 10 dimensions × PROD INITIAL LLM counts and %
+    Cross-product heatmap if multiple domains provided
+    Key findings: which dimensions LLM consistently wins
+
+---
+
+## ADAPTING TO YOUR DOMAIN
+
+  1. Replace domain stopwords in Step 1 Layer 3 with
+     high-frequency words from your domain
+  2. Threshold >= 0.10 works for most domains
+     Raise to 0.15 for stories under 50 words average
+     Lower to 0.08 for stories over 200 words average
+  3. The 10 dimensions, scoring scale, metrics and tracer
+     format require no modification — they are universal
+  4. Run one file per domain. The same script handles all.
+
+---
+
+## INTERPRETATION GUIDE
+
+  Precision winner  — writes less noise, understands scope
+  Recall winner     — covers more of production, fewer gaps
+  F1 winner         — best overall predictor
+  Avg Score > 0.30  — matches are confident
+  Avg Score < 0.15  — many marginal matches, review manually
+  Per-epic 0% recall — entire functional area overlooked
+  Dimension gap     — what KIND of requirement was missed
+  3:1 LLM ratio     — expected pattern across domains
