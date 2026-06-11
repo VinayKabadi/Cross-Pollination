@@ -206,14 +206,7 @@ Each project folder follows the same numbered structure:
 ## Citation
 
 ```bibtex
-@inproceedings{kabadi2025crosspollination,
-  title     = {Can {LLM}s Identify Missing Functional Elements
-               in Requirements Elicitation? An Industry Setting},
-  author    = {Kabadi, Vinay and {[co-authors]}},
-  booktitle = {[Venue]},
-  year      = {2025},
-  note      = {Under review}
-}
+Will be updated once published
 ```
 
 ---
