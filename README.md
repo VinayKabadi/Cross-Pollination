@@ -129,7 +129,7 @@ Open the Cross-Pollination prompt and provide your BRD as the only input:
 Prompts/1. CrossPollination_Prompt.txt
 ```
 
-Run this in zero-shot mode — no examples or prior artefacts are needed. The output is a structured backlog covering all ten gap dimensions in a 19-field story format.
+Run this in zero-shot mode — no examples or prior artefacts are needed. The output is a structured backlog covering all ten gap dimensions in a story format.
 
 ---
 
